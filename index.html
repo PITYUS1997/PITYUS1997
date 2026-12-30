@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PiTyUs</title>
+<meta name="description" content="Wrong numbers I found in scientific code, and everything I do on GitHub.">
+<link rel="icon" href="https://avatars.githubusercontent.com/u/170652120?s=64">
+<style>
+:root{color-scheme:dark;--back:#020304;--card:#07090c;--line:#171b21;--ink:#f0f3f6;--soft:#8d96a0;--blue:#6c9cf5;--pink:#f2558f;--green:#3fb950;--ease:cubic-bezier(.22,1,.36,1)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--back);color:var(--ink);font:17px/1.5 Bahnschrift,"DIN Alternate","Segoe UI","Helvetica Neue",Arial,sans-serif}
+main{max-width:1120px;margin:auto;padding:56px 24px 80px}
+a{color:inherit;text-decoration-color:#3a4557;text-underline-offset:4px}a:hover{text-decoration-color:var(--blue)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:3px;border-radius:4px}
+h1{font-size:clamp(48px,9vw,92px);line-height:1;letter-spacing:-.02em;margin:0}
+h2{font-size:26px;margin:0 0 4px;text-wrap:balance}
+p{margin:0;color:var(--soft);max-width:66ch}
+header{display:flex;gap:28px;align-items:center;flex-wrap:wrap}
+.logo{position:relative;width:136px;height:136px;flex:none}.logo img{position:absolute;inset:15px;width:106px;height:106px;border-radius:50%}.logo svg{position:absolute;inset:0}.ring{transform-origin:100px 100px;animation:o 9s linear infinite}@keyframes o{to{transform:rotate(360deg)}}
+header .who{flex:1 1 380px}header p{font-size:21px;margin-top:10px}
+.work{display:block;flex:0 1 auto;color:var(--soft)}.work b{display:block;color:var(--ink)}
+.work b::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);margin-right:10px;vertical-align:1px}
+section{border-top:1px solid var(--line);margin-top:44px;padding-top:32px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:0 56px}.pair section{min-width:0}
+canvas{display:block;width:100%;margin-top:20px;touch-action:pan-y}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 20px}
+button,select{font:inherit;font-size:16px;color:var(--soft);background:none;border:1px solid var(--line);border-radius:8px;padding:7px 15px;cursor:pointer;transition:color .2s,border-color .2s,background .2s}
+select{background:var(--back)}button:hover,select:hover{color:var(--ink);border-color:#3a4557}
+button[aria-pressed=true]{color:var(--ink);background:#15233f;border-color:#254277}
+.space{flex:1}
+#totals{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:20px}
+#totals b{display:block;font-size:46px;line-height:1.1;font-variant-numeric:tabular-nums}#totals span{color:var(--soft)}
+#grid{display:grid;gap:5px;align-items:center;overflow-x:auto}
+#grid .name{white-space:nowrap;padding-right:18px;overflow:hidden;text-overflow:ellipsis}
+#grid .sum{text-align:right;padding-left:14px;font-variant-numeric:tabular-nums}
+#grid .at{color:var(--soft);font-size:14px;white-space:nowrap;justify-self:end;padding-top:6px;width:0;display:flex;justify-content:flex-end}
+.cell{height:32px;border-radius:5px;background:#0c0f14;display:grid;place-items:center;font-size:15px;min-width:3px;transition:transform .25s var(--ease),box-shadow .25s}
+.cell.on{animation:in .5s ease-out both;cursor:default}.cell.on:hover,.cell.on:focus-visible{transform:scale(1.14);box-shadow:0 0 0 2px var(--blue)}
+@keyframes in{from{opacity:0;transform:scale(.7)}}
+#grid.row-focus .dim{opacity:.28}#grid>*{transition:opacity .2s,transform .25s var(--ease)}
+ul{list-style:none;margin:0;padding:0}
+#list li{display:grid;grid-template-columns:150px 1fr auto;gap:4px 22px;padding:14px 12px;margin:0 -12px;border-radius:8px;border-bottom:1px solid var(--line);transition:background .2s}
+#list li:hover{background:var(--card)}#list .p,#list small{color:var(--soft);font-size:16px}#list .s{text-align:right;white-space:nowrap}
+.good{color:#7ee08a}
+.hours{display:flex;align-items:end;gap:4px;height:170px;margin-top:18px;border-bottom:1px solid var(--line)}
+.hours i{flex:1;height:100%;display:flex;align-items:end}.hours i::after{content:"";width:100%;height:var(--h);background:#3f6cc4;border-radius:4px 4px 0 0;transition:background .2s,height .6s var(--ease)}.hours i:hover::after{background:#8fb4ff}
+.axis{display:flex;justify-content:space-between;color:var(--soft);font-size:14px;margin-top:6px}
+.lang{margin-top:16px}.lang div{display:flex;justify-content:space-between}.lang span{color:var(--soft)}
+.lang i{display:block;height:9px;border-radius:5px;background:linear-gradient(#3f6cc4,#3f6cc4) no-repeat var(--line);background-size:var(--w) 100%;transition:background-size .7s var(--ease)}
+#repos li{padding:18px 12px;margin:0 -12px;border-radius:8px;border-bottom:1px solid var(--line);transition:background .2s}#repos li:hover{background:var(--card)}
+#repos a{font-size:20px;font-weight:600}#repos small{color:var(--soft);font-size:15px}
+#tip{position:fixed;left:0;top:0;z-index:9;max-width:min(360px,calc(100vw - 24px));background:#0d1117;border:1px solid #2a3038;border-radius:9px;padding:10px 14px;font-size:15px;line-height:1.45;pointer-events:none;opacity:0;transition:opacity .15s;box-shadow:0 10px 34px #000c;white-space:pre-line}
+#tip.show{opacity:1}
+footer{color:var(--soft);margin-top:56px}
+@media(max-width:760px){main{padding-top:32px}.pair{grid-template-columns:1fr}#list li{grid-template-columns:1fr auto}#list li a{grid-column:1/-1;grid-row:2}.cell{height:26px;font-size:12px}#grid{gap:3px}#grid .name{max-width:112px;font-size:14px;padding-right:8px}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<span class="logo" id="logo"><img src="https://avatars.githubusercontent.com/u/170652120?s=224" alt=""><svg viewBox="0 0 200 200" aria-hidden="true"><path d="M192.0 100.0h0M191.5 109.6h0M190.0 119.1h0M187.5 128.4h0M184.0 137.4h0M179.7 146.0h0M174.4 154.1h0M168.4 161.6h0M161.6 168.4h0M154.1 174.4h0M146.0 179.7h0M137.4 184.0h0M128.4 187.5h0M119.1 190.0h0M109.6 191.5h0M100.0 192.0h0M90.4 191.5h0M80.9 190.0h0M71.6 187.5h0M62.6 184.0h0M54.0 179.7h0M45.9 174.4h0M38.4 168.4h0M31.6 161.6h0M25.6 154.1h0M20.3 146.0h0M16.0 137.4h0M12.5 128.4h0M10.0 119.1h0M8.5 109.6h0M8.0 100.0h0M8.5 90.4h0M10.0 80.9h0M12.5 71.6h0M16.0 62.6h0M20.3 54.0h0M25.6 45.9h0M31.6 38.4h0M38.4 31.6h0M45.9 25.6h0M54.0 20.3h0M62.6 16.0h0M71.6 12.5h0M80.9 10.0h0M90.4 8.5h0M100.0 8.0h0M109.6 8.5h0M119.1 10.0h0M128.4 12.5h0M137.4 16.0h0M146.0 20.3h0M154.1 25.6h0M161.6 31.6h0M168.4 38.4h0M174.4 45.9h0M179.7 54.0h0M184.0 62.6h0M187.5 71.6h0M190.0 80.9h0M191.5 90.4h0" stroke="#3a4557" stroke-width="3" stroke-linecap="round"/><g class="ring"><g fill="none" stroke="#6c9cf5" stroke-width="3.4"><path d="M34.9 34.9A92 92 0 0 1 46.8 25.0" stroke-opacity="0.01"/><path d="M46.8 25.0A92 92 0 0 1 60.1 17.1" stroke-opacity="0.04"/><path d="M60.1 17.1A92 92 0 0 1 74.5 11.6" stroke-opacity="0.09"/><path d="M74.5 11.6A92 92 0 0 1 89.7 8.6" stroke-opacity="0.13"/><path d="M89.7 8.6A92 92 0 0 1 105.2 8.1" stroke-opacity="0.19"/><path d="M105.2 8.1A92 92 0 0 1 120.5 10.3" stroke-opacity="0.26"/><path d="M120.5 10.3A92 92 0 0 1 135.2 15.0" stroke-opacity="0.33"/><path d="M135.2 15.0A92 92 0 0 1 148.9 22.1" stroke-opacity="0.41"/><path d="M148.9 22.1A92 92 0 0 1 161.3 31.4" stroke-opacity="0.49"/><path d="M161.3 31.4A92 92 0 0 1 171.9 42.6" stroke-opacity="0.58"/><path d="M171.9 42.6A92 92 0 0 1 180.5 55.5" stroke-opacity="0.68"/><path d="M180.5 55.5A92 92 0 0 1 186.8 69.6" stroke-opacity="0.78"/><path d="M186.8 69.6A92 92 0 0 1 190.7 84.6" stroke-opacity="0.89"/><path d="M190.7 84.6A92 92 0 0 1 192.0 100.0" stroke-opacity="1.00"/></g><circle cx="192.0" cy="100.0" r="6.5" fill="#f2558f"/></g></svg></span>
+<div class="who"><h1>PiTyUs</h1><p>I find wrong numbers in scientific code that its tests accept.</p></div>
+<span class="work"><b>Available for work</b>Python, Lua, JavaScript, React<br>Discord: pityus<br><a href="https://github.com/PITYUS1997">GitHub</a></span>
+</header>
+
+<section>
+<h2>samecall checked 8,876 calls in eight libraries</h2>
+<p>Each dot is ten calls. A pink dot is an answer that changed when the same numbers came in another form.</p>
+<canvas id="dots" role="img" aria-label="Findings per library: SciPy 22, MetPy 14, scikit-learn 7, PyWavelets 5, pvlib 2, astropy 1, statsmodels 0, networkx 0."></canvas>
+</section>
+
+<section>
+<h2>One confirmed error, point by point</h2>
+<p>The slope of a solar cell curve near breakdown: what pvlib returned, and the true value. Move along the curve.</p>
+<canvas id="curve" role="img" aria-label="The slope pvlib returned is up to 14 times too steep near breakdown."></canvas>
+</section>
+
+<section><h2>Everything so far</h2><div id="totals" style="margin-top:18px"></div></section>
+
+<section>
+<h2>Activity</h2>
+<p id="summary" style="max-width:none"></p>
+<div class="bar" id="controls"></div>
+<div id="grid"></div>
+</section>
+
+<section>
+<h2>Reports and fixes</h2>
+<div class="bar"><select id="by-project" aria-label="Project"></select><select id="by-state" aria-label="State"></select></div>
+<ul id="list"></ul>
+</section>
+
+<div class="pair">
+<section><h2>When I work</h2><p>Actions by hour of the day, UTC.</p><div class="hours" id="hours"></div><div class="axis"><span>00</span><span>06</span><span>12</span><span>18</span><span>23</span></div></section>
+<section><h2>Languages</h2><p>In my own repositories.</p><div id="languages"></div></section>
+</div>
+
+<section><h2>My repositories</h2><ul id="repos"></ul></section>
+<footer id="updated"></footer>
+</main>
+<div id="tip" role="status"></div>
+<script>
+"use strict";
+const FIXED = {"trial":[{"name":"SciPy","calls":5714,"comparisons":27280,"found":{"integer":14,"layout":4,"readonly":4}},{"name":"scikit-learn","calls":788,"comparisons":3468,"found":{"integer":2,"mutation":3,"readonly":2}},{"name":"pvlib","calls":708,"comparisons":4091,"found":{"integer":1,"list":1}},{"name":"statsmodels","calls":487,"comparisons":1447,"found":{}},{"name":"MetPy","calls":395,"comparisons":2979,"found":{"integer":14}},{"name":"PyWavelets","calls":312,"comparisons":860,"found":{"mutation":3,"readonly":2}},{"name":"networkx","calls":254,"comparisons":30,"found":{}},{"name":"astropy","calls":218,"comparisons":885,"found":{"readonly":1}}],"curve":[[-13.5,-16.92,-1.173],[-13.407,-13.01,-0.9056],[-13.315,-10.14,-0.7097],[-13.222,-8.011,-0.5637],[-13.129,-6.402,-0.4534],[-13.036,-5.171,-0.3688],[-12.944,-4.217,-0.3031],[-12.851,-3.469,-0.2515],[-12.758,-2.876,-0.2106],[-12.665,-2.403,-0.1778],[-12.573,-2.021,-0.1514],[-12.48,-1.71,-0.1298],[-12.387,-1.456,-0.1122],[-12.294,-1.246,-0.09757],[-12.202,-1.073,-0.08544],[-12.109,-0.9273,-0.07529],[-12.016,-0.8054,-0.06675],[-11.924,-0.7025,-0.05954],[-11.831,-0.6152,-0.05341],[-11.738,-0.5408,-0.04817],[-11.645,-0.4772,-0.04368],[-11.553,-0.4225,-0.03982],[-11.46,-0.3753,-0.03648],[-11.367,-0.3345,-0.03359],[-11.274,-0.299,-0.03107],[-11.182,-0.268,-0.02886],[-11.089,-0.241,-0.02693],[-10.996,-0.2172,-0.02524],[-10.904,-0.1963,-0.02374],[-10.811,-0.1779,-0.02242],[-10.718,-0.1616,-0.02125],[-10.625,-0.1472,-0.02021],[-10.533,-0.1343,-0.01928],[-10.44,-0.1229,-0.01845],[-10.347,-0.1127,-0.01771],[-10.254,-0.1035,-0.01705],[-10.162,-0.09535,-0.01645],[-10.069,-0.088,-0.01592],[-9.976,-0.08137,-0.01543],[-9.883,-0.0754,-0.015],[-9.791,-0.07001,-0.0146],[-9.698,-0.06514,-0.01424],[-9.605,-0.06072,-0.01392],[-9.513,-0.05671,-0.01362],[-9.42,-0.05307,-0.01335],[-9.327,-0.04975,-0.0131],[-9.234,-0.04673,-0.01288],[-9.142,-0.04397,-0.01267],[-9.049,-0.04145,-0.01248],[-8.956,-0.03915,-0.01231],[-8.863,-0.03703,-0.01215],[-8.771,-0.0351,-0.01201],[-8.678,-0.03332,-0.01187],[-8.585,-0.03168,-0.01175],[-8.492,-0.03018,-0.01163],[-8.4,-0.02879,-0.01153],[-8.307,-0.02752,-0.01143],[-8.214,-0.02634,-0.01134],[-8.122,-0.02525,-0.01126],[-8.029,-0.02424,-0.01118],[-7.936,-0.02331,-0.01111],[-7.843,-0.02244,-0.01104],[-7.751,-0.02164,-0.01098],[-7.658,-0.0209,-0.01092],[-7.565,-0.02021,-0.01087],[-7.472,-0.01957,-0.01082],[-7.38,-0.01897,-0.01077],[-7.287,-0.01841,-0.01073],[-7.194,-0.0179,-0.01069],[-7.102,-0.01742,-0.01065],[-7.009,-0.01697,-0.01061],[-6.916,-0.01655,-0.01058],[-6.823,-0.01615,-0.01055],[-6.731,-0.01579,-0.01052],[-6.638,-0.01545,-0.01049],[-6.545,-0.01513,-0.01046],[-6.452,-0.01483,-0.01044],[-6.36,-0.01454,-0.01042],[-6.267,-0.01428,-0.0104],[-6.174,-0.01403,-0.01038],[-6.081,-0.0138,-0.01036],[-5.989,-0.01359,-0.01034],[-5.896,-0.01338,-0.01032],[-5.803,-0.01319,-0.01031],[-5.711,-0.01301,-0.01029],[-5.618,-0.01284,-0.01028],[-5.525,-0.01268,-0.01026],[-5.432,-0.01253,-0.01025],[-5.34,-0.01239,-0.01024],[-5.247,-0.01225,-0.01023],[-5.154,-0.01213,-0.01022],[-5.061,-0.01201,-0.01021],[-4.969,-0.0119,-0.0102],[-4.876,-0.01179,-0.01019],[-4.783,-0.01169,-0.01018],[-4.69,-0.0116,-0.01017],[-4.598,-0.01151,-0.01016],[-4.505,-0.01143,-0.01016],[-4.412,-0.01135,-0.01015],[-4.32,-0.01127,-0.01014],[-4.227,-0.0112,-0.01014],[-4.134,-0.01114,-0.01013],[-4.041,-0.01107,-0.01012],[-3.949,-0.01101,-0.01012],[-3.856,-0.01096,-0.01011],[-3.763,-0.0109,-0.01011],[-3.67,-0.01085,-0.0101],[-3.578,-0.0108,-0.0101],[-3.485,-0.01076,-0.01009],[-3.392,-0.01071,-0.01009],[-3.299,-0.01067,-0.01009],[-3.207,-0.01063,-0.01008],[-3.114,-0.0106,-0.01008],[-3.021,-0.01056,-0.01008],[-2.929,-0.01053,-0.01007],[-2.836,-0.0105,-0.01007],[-2.743,-0.01047,-0.01007],[-2.65,-0.01044,-0.01006],[-2.558,-0.01041,-0.01006],[-2.465,-0.01038,-0.01006],[-2.372,-0.01036,-0.01006],[-2.279,-0.01034,-0.01005],[-2.187,-0.01032,-0.01005],[-2.094,-0.01029,-0.01005],[-2.001,-0.01027,-0.01005],[-1.909,-0.01026,-0.01005],[-1.816,-0.01024,-0.01004],[-1.723,-0.01022,-0.01004],[-1.63,-0.0102,-0.01004],[-1.538,-0.01019,-0.01004]]};
+const USER = "PITYUS1997";
+const CALM = matchMedia("(prefers-reduced-motion:reduce)").matches;
+const $ = id => document.getElementById(id);
+const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
+const many = (n, one, more = one + "s") => `${n.toLocaleString("en")} ${n === 1 ? one : more}`;
+const MONTHS = "Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec".split(" ");
+const day = t => { const d = new Date(t); return `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`; };
+const clock = t => new Date(t).toISOString().slice(11, 16);
+
+/* tooltip: follows the pointer, or sits by the element that has keyboard focus */
+const tip = $("tip");
+function showTip(text, x, y) {
+  tip.textContent = text; tip.classList.add("show");
+  const w = tip.offsetWidth, h = tip.offsetHeight;
+  tip.style.transform = `translate(${Math.max(12, Math.min(x + 16, innerWidth - w - 12))}px,${y + h + 28 > innerHeight ? y - h - 14 : y + 18}px)`;
+}
+const hideTip = () => tip.classList.remove("show");
+addEventListener("scroll", hideTip, { passive: true });
+function hint(element, text) {
+  element.addEventListener("pointermove", e => showTip(text, e.clientX, e.clientY));
+  element.addEventListener("pointerleave", hideTip);
+  element.addEventListener("focus", () => { const b = element.getBoundingClientRect(); showTip(text, b.left, b.bottom); });
+  element.addEventListener("blur", hideTip);
+}
+function canvas(id, height, draw) {
+  const c = $(id), g = c.getContext("2d"), s = { c, g, w: 0, h: 0, mouse: null };
+  s.draw = () => { g.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); g.clearRect(0, 0, s.w, s.h); draw(s); };
+  new ResizeObserver(() => {
+    s.w = c.clientWidth; s.h = height(s.w); c.style.height = s.h + "px";
+    c.width = s.w * devicePixelRatio; c.height = s.h * devicePixelRatio; s.draw();
+  }).observe(c);
+  return s;
+}
+const FONT = getComputedStyle(document.body).fontFamily;
+
+/* the trial: dots near the pointer light up */
+const CHECKS = { integer: "whole numbers", readonly: "a read-only array", mutation: "input overwritten", layout: "another memory order", list: "a plain list" };
+let seed = 7; const random = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+for (const lib of FIXED.trial) {
+  lib.dots = Math.round(lib.calls / 10); lib.pins = new Set();
+  lib.total = Object.values(lib.found).reduce((a, b) => a + b, 0);
+  while (lib.pins.size < lib.total) lib.pins.add(Math.floor(random() * lib.dots));
+}
+let grown = CALM ? 1 : 0;
+const small = () => innerWidth < 760;
+const layout = w => ({ left: small() ? 96 : 140, right: 44, step: small() ? 7 : (w - 184) / 96, row: small() ? 15 : 21, per: small() ? Math.floor((w - 140) / 7) : 96 });
+const dotsHeight = w => { const l = layout(w); return FIXED.trial.reduce((h, lib) => h + Math.ceil(lib.dots / l.per) * l.row + 10, 8); };
+const dots = canvas("dots", dotsHeight, s => {
+  const { g, w, mouse } = s, l = layout(w); let y = 16;
+  for (const lib of FIXED.trial) {
+    const rows = Math.ceil(lib.dots / l.per); lib.top = y - 14; lib.bottom = y + (rows - 1) * l.row + 12;
+    const active = mouse && mouse.y >= lib.top && mouse.y < lib.bottom;
+    g.font = `${small() ? 13 : 17}px ${FONT}`; g.textAlign = "left"; g.fillStyle = active || !mouse ? "#f0f3f6" : "#8d96a0"; g.fillText(lib.name, 0, y + 5);
+    g.textAlign = "right"; g.fillStyle = lib.total ? "#f2558f" : "#8d96a0"; g.fillText(lib.total, w, y + 5);
+    for (let i = 0; i < lib.dots; i++) {
+      const x = l.left + i % l.per * l.step, cy = y + Math.floor(i / l.per) * l.row;
+      if (i % l.per / l.per > grown) continue;
+      const near = mouse ? Math.max(0, 1 - Math.hypot(mouse.x - x, mouse.y - cy) / 95) : 0, pin = lib.pins.has(i);
+      g.fillStyle = pin ? "#f2558f" : near ? `rgb(${58 + near * 85},${69 + near * 111},${87 + near * 168})` : active ? "#56657f" : "#3a4557";
+      g.beginPath(); g.arc(x, cy, (pin ? 4.4 : 2.4) + near * (pin ? 3 : 1.6), 0, 7); g.fill();
+    }
+    y += rows * l.row + 10;
+  }
+});
+if (!CALM) { let from; const step = t => { from ??= t; const p = Math.min((t - from) / 1500, 1); grown = 1 - (1 - p) ** 3; dots.draw(); if (p < 1) requestAnimationFrame(step); }; requestAnimationFrame(step); }
+const at = (s, e) => { const b = s.c.getBoundingClientRect(); return { x: e.clientX - b.left, y: e.clientY - b.top }; };
+dots.c.addEventListener("pointermove", e => {
+  dots.mouse = at(dots, e); dots.draw();
+  const lib = FIXED.trial.find(l => dots.mouse.y >= l.top && dots.mouse.y < l.bottom); if (!lib) return hideTip();
+  const found = Object.entries(lib.found).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} from ${CHECKS[k]}`).join("\n");
+  showTip(`${lib.name}: ${many(lib.calls, "call")}, ${many(lib.comparisons, "comparison")}\n${found || "No answer changed"}`, e.clientX, e.clientY);
+});
+dots.c.addEventListener("pointerleave", () => { dots.mouse = null; dots.draw(); hideTip(); });
+
+/* the curve */
+const C = FIXED.curve, V0 = C[0][0], V1 = C[C.length - 1][0], LO = Math.log10(.0085), HI = Math.log10(18);
+const cx = (s, v) => s.w - 6 - (v - V0) / (V1 - V0) * (s.w - 12), cy = (s, k) => s.h - 40 - (Math.log10(-k) - LO) / (HI - LO) * (s.h - 60);
+const curve = canvas("curve", w => Math.max(240, Math.min(360, w * .36)), s => {
+  const { g } = s, line = k => { g.beginPath(); C.forEach((p, i) => g[i ? "lineTo" : "moveTo"](cx(s, p[0]), cy(s, p[k]))); };
+  line(1); [...C].reverse().forEach(p => g.lineTo(cx(s, p[0]), cy(s, p[2]))); g.fillStyle = "#f2558f26"; g.fill();
+  g.lineWidth = 3; g.lineJoin = "round"; line(2); g.strokeStyle = "#6c9cf5"; g.stroke(); line(1); g.strokeStyle = "#f2558f"; g.stroke();
+  const p = s.point ?? C.reduce((a, b) => Math.abs(b[0] + 11.65) < Math.abs(a[0] + 11.65) ? b : a), x = cx(s, p[0]);
+  g.setLineDash([2, 5]); g.lineWidth = 1.5; g.strokeStyle = "#8d96a0"; g.beginPath(); g.moveTo(x, 8); g.lineTo(x, s.h - 30); g.stroke(); g.setLineDash([]);
+  for (const [k, c] of [[1, "#f2558f"], [2, "#6c9cf5"]]) { g.fillStyle = c; g.beginPath(); g.arc(x, cy(s, p[k]), 6, 0, 7); g.fill(); }
+  g.font = `16px ${FONT}`; g.fillStyle = "#8d96a0"; g.textAlign = x > s.w - 60 ? "right" : x < 60 ? "left" : "center"; g.fillText(`${p[0].toFixed(1)} V`, x, s.h - 8);
+  if (!s.point) { g.textAlign = "right"; g.fillStyle = "#f2558f"; g.fillText(`Returned: ${(p[1] / p[2]).toFixed(0)} times too steep`, x - 16, cy(s, p[1]) - 10); g.fillStyle = "#6c9cf5"; g.fillText("True slope", x - 16, cy(s, p[2]) - 8); }
+});
+curve.c.addEventListener("pointermove", e => {
+  const m = at(curve, e); curve.point = C.reduce((a, b) => Math.abs(cx(curve, b[0]) - m.x) < Math.abs(cx(curve, a[0]) - m.x) ? b : a); curve.draw();
+  const [v, g, t] = curve.point; showTip(`At ${v.toFixed(2)} V\nReturned: ${g.toPrecision(3)} A/V\nTrue: ${t.toPrecision(3)} A/V\n${(g / t).toFixed(1)} times the true slope`, e.clientX, e.clientY);
+});
+curve.c.addEventListener("pointerleave", () => { curve.point = null; curve.draw(); hideTip(); });
+
+/* the ring round the logo runs faster under the pointer */
+const spin = rate => document.querySelector(".ring").getAnimations().forEach(a => a.updatePlaybackRate(rate));
+$("logo").addEventListener("pointerenter", () => spin(3)); $("logo").addEventListener("pointerleave", () => spin(1));
+
+/* GitHub data */
+const KINDS = { issue: ["issue"], pull: ["pull request"], commit: ["commit"], comment: ["comment"] };
+const HOUR = 36e5, DAY = 24 * HOUR;
+const VIEWS = { Day: [24, HOUR, 3], Week: [7, DAY, 1], Month: [30, DAY, 5], Year: [52, 7 * DAY, 7] };
+const STEPS = [["#15233f"], ["#254277"], ["#3f6cc4"], ["#8fb4ff", "#020304"]];
+let data, view = "Week"; const off = new Set();
+const say = list => Object.entries(KINDS).map(([k, n]) => [list.filter(a => a.kind === k).length, ...n]).filter(e => e[0]).map(e => many(...e)).join(", ");
+
+function drawGrid() {
+  const [count, step, every] = VIEWS[view], now = Date.now();
+  let last = Math.floor(now / (view === "Day" ? HOUR : DAY)) * (view === "Day" ? HOUR : DAY);
+  if (view === "Year") last -= (new Date(last).getUTCDay() + 6) % 7 * DAY;
+  const start = last - step * (count - 1);
+  const shown = data.actions.filter(a => !off.has(a.kind) && Date.parse(a.time) >= start);
+  const lanes = Map.groupBy ? Map.groupBy(shown, a => a.project) : shown.reduce((m, a) => m.set(a.project, [...m.get(a.project) ?? [], a]), new Map());
+  $("summary").textContent = (say(shown) || "No public activity in this period") + `, ${day(start)} to ${day(now)}. Times in UTC.`;
+  const grid = $("grid"); grid.replaceChildren();
+  grid.style.gridTemplateColumns = `max-content repeat(${count},minmax(0,1fr)) max-content`;
+  if (count > 30) grid.style.columnGap = "3px"; else grid.style.columnGap = "";
+  const rows = [...lanes].sort((a, b) => b[1].length - a[1].length);
+  if (rows.length > 12) rows.push(["other projects", rows.splice(11).flatMap(r => r[1])]);
+  rows.forEach(([project, items], row) => {
+    const parts = [make("span", { className: "name", textContent: project })];
+    for (let i = 0; i < count; i++) {
+      const from = start + i * step, hits = items.filter(a => { const t = Date.parse(a.time); return t >= from && t < from + step; }), cell = make("span", { className: "cell" });
+      if (hits.length) {
+        const n = hits.length, [fill, ink = "#fff"] = STEPS[n === 1 ? 0 : n <= 3 ? 1 : n <= 7 ? 2 : 3];
+        cell.classList.add("on"); cell.style.cssText = `background:${fill};color:${ink};animation-delay:${i / count * .5 + row * .03}s`; if (count < 40 && innerWidth > 600) cell.textContent = n;
+        cell.tabIndex = 0;
+        const name = view === "Day" ? `${day(from)}, ${clock(from)}` : view === "Year" ? `Week of ${day(from)}` : day(from);
+        const text = `${project}, ${name}\n${say(hits)}\n\n` + hits.slice(0, 6).map(a => `${clock(a.time)}  ${a.title}`).join("\n") + (n > 6 ? `\nand ${n - 6} more` : "");
+        cell.setAttribute("role", "img"); cell.setAttribute("aria-label", text); hint(cell, text);
+      }
+      parts.push(cell);
+    }
+    parts.push(make("b", { className: "sum", textContent: items.length }));
+    for (const part of parts) {
+      part.addEventListener("pointerenter", () => { grid.classList.add("row-focus"); for (const e of grid.children) e.classList.toggle("dim", !parts.includes(e) && !e.classList.contains("at")); });
+      part.addEventListener("pointerleave", () => grid.classList.remove("row-focus"));
+    }
+    grid.append(...parts);
+  });
+  grid.append(make("span"));
+  for (let i = 0; i < count; i++) { const from = start + i * step; grid.append(make("span", { className: "at", textContent: (count - 1 - i) % (every * (innerWidth < 600 && count > 7 ? 2 : 1)) ? "" : view === "Day" ? clock(from) : day(from) })); }
+}
+function controls() {
+  const bar = $("controls"); bar.replaceChildren();
+  for (const name in VIEWS) { const b = make("button", { type: "button", textContent: name, ariaPressed: name === view }); b.onclick = () => { view = name; bar.querySelectorAll("[data-view]").forEach(e => e.ariaPressed = e === b); drawGrid(); }; b.dataset.view = name; bar.append(b); }
+  bar.append(make("span", { className: "space" }));
+  for (const kind in KINDS) { const b = make("button", { type: "button", textContent: KINDS[kind][0][0].toUpperCase() + KINDS[kind][0].slice(1) + "s", ariaPressed: !off.has(kind) }); b.onclick = () => { off.has(kind) ? off.delete(kind) : off.add(kind); b.ariaPressed = !off.has(kind); drawGrid(); }; bar.append(b); }
+}
+function drawList() {
+  const project = $("by-project").value, state = $("by-state").value;
+  const rows = data.contributions.filter(c => (!project || c.project === project) && (!state || c.state === state));
+  $("list").replaceChildren(...rows.map(c => {
+    const link = make("a", { href: c.url, textContent: c.title });
+    hint(link, `${c.kind === "pull" ? "Pull request" : "Issue"} in ${c.project}\nOpened ${day(c.time)} ${c.time.slice(0, 4)}, ${many(c.comments, "comment")}`);
+    return make("li", {}, make("span", { className: "p", textContent: c.project }), link, make("span", { className: "s" + (/Merged|Approved|Solved/.test(c.state) ? " good" : ""), textContent: c.state }));
+  }));
+}
+function fill(select, label, values) {
+  const old = select.value; select.replaceChildren(make("option", { value: "", textContent: label }), ...[...new Set(values)].sort().map(v => make("option", { value: v, textContent: v }))); select.value = old; if (select.selectedIndex < 0) select.value = ""; select.onchange = drawList;
+}
+function drawAll() {
+  const sent = data.contributions, pulls = sent.filter(c => c.kind === "pull");
+  const totals = [[sent.length - pulls.length, "errors reported"], [pulls.length, "fixes sent"], [pulls.filter(c => c.state === "Merged").length, "fixes merged"], [new Set(sent.map(c => c.project)).size, "projects"], [data.actions.filter(a => a.kind === "commit").length, "commits"], [data.repositories.reduce((n, r) => n + r.stars, 0), "stars"]];
+  $("totals").replaceChildren(...totals.map(([n, name]) => make("div", {}, make("b", { textContent: n.toLocaleString("en") }), make("span", { textContent: name }))));
+  controls(); drawGrid();
+  fill($("by-project"), "All projects", sent.map(c => c.project)); fill($("by-state"), "All states", sent.map(c => c.state)); drawList();
+  const hours = Array.from({ length: 24 }, (_, h) => data.actions.filter(a => new Date(a.time).getUTCHours() === h)), most = Math.max(...hours.map(h => h.length), 1);
+  $("hours").replaceChildren(...hours.map((list, h) => { const bar = make("i"); bar.style.setProperty("--h", list.length / most * 100 + "%"); hint(bar, `${String(h).padStart(2, 0)}:00 to ${String(h).padStart(2, 0)}:59\n${say(list) || "Nothing yet"}`); return bar; }));
+  const sizes = {}; for (const r of data.repositories) for (const [k, n] of Object.entries(r.languages)) sizes[k] = (sizes[k] ?? 0) + n;
+  const all = Object.values(sizes).reduce((a, b) => a + b, 0) || 1;
+  $("languages").replaceChildren(...Object.entries(sizes).sort((a, b) => b[1] - a[1]).slice(0, 6).map(([name, n]) => { const part = n / all * 100, bar = make("i"); bar.style.setProperty("--w", Math.max(part, 1.5) + "%"); const e = make("div", { className: "lang" }, make("div", {}, name, make("span", { textContent: part < 1 ? "<1%" : Math.round(part) + "%" })), bar); hint(e, `${name}: ${many(Math.max(1, Math.round(n / 1024)), "kilobyte")} of code`); return e; }));
+  $("repos").replaceChildren(...[...data.repositories].sort((a, b) => b.changed.localeCompare(a.changed)).map(r => make("li", {}, make("a", { href: r.url, textContent: r.name }), make("p", { textContent: r.about }), make("small", { textContent: [Object.keys(r.languages)[0], r.version ? "version " + r.version : "", many(r.stars, "star"), many(r.forks, "fork"), "changed " + day(r.changed)].filter(Boolean).join(", ") }))));
+  $("updated").textContent = `Public GitHub data, read ${day(data.updated)} at ${clock(data.updated)} UTC.`;
+}
+
+/* newer than the saved file: ask GitHub directly, quietly give up at its hourly limit */
+async function live() {
+  const get = async path => { const r = await fetch("https://api.github.com/" + path); if (!r.ok) throw new Error(r.status); return r.json(); };
+  const [found, repos] = await Promise.all([get(`search/issues?q=author:${USER}+is:public&sort=created&per_page=100`), get(`users/${USER}/repos?per_page=100`)]);
+  const seen = new Map(data.contributions.map(c => [c.url, c])), acted = new Set(data.actions.map(a => a.url));
+  for (const i of found.items) {
+    const [owner, project] = i.repository_url.split("/").slice(-2), kind = i.pull_request ? "pull" : "issue", old = seen.get(i.html_url);
+    const state = i.pull_request?.merged_at ? "Merged" : i.state === "closed" ? (kind === "pull" || /not_planned|duplicate/.test(i.state_reason) ? "Closed" : "Solved") : old?.state ?? (kind === "pull" ? "Waiting for review" : "Reported");
+    if (old) Object.assign(old, { state, comments: i.comments, title: i.title });
+    else if (owner !== USER) data.contributions.push({ project, kind, title: i.title, url: i.html_url, time: i.created_at, state, comments: i.comments });
+    if (!acted.has(i.html_url)) data.actions.push({ project, kind, time: i.created_at, title: i.title, url: i.html_url });
+  }
+  for (const r of repos) {
+    if (r.fork || r.name === USER) continue;
+    const old = data.repositories.find(e => e.name === r.name), fresh = { about: r.description ?? "", stars: r.stargazers_count, forks: r.forks_count, changed: r.pushed_at };
+    if (old) Object.assign(old, fresh); else data.repositories.push({ name: r.name, url: r.html_url, languages: r.language ? { [r.language]: r.size * 1024 } : {}, version: "", ...fresh });
+  }
+  data.contributions.sort((a, b) => b.time.localeCompare(a.time)); data.updated = new Date().toISOString(); drawAll();
+}
+(async () => {
+  for (const url of [`https://raw.githubusercontent.com/${USER}/${USER}/main/data.json`, "data.json"]) {
+    try { const r = await fetch(url); if (r.ok) { data = await r.json(); break; } } catch { /* try the next one */ }
+  }
+  if (!data) { $("summary").textContent = "GitHub did not send the data. Reload the page in a minute."; return; }
+  drawAll(); live().catch(() => {});
+  let wide = innerWidth; addEventListener("resize", () => { if (innerWidth !== wide) { wide = innerWidth; drawGrid(); } });
+})();
+</script>
+</body>
+</html>

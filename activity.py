@@ -1,29 +1,31 @@
-"""Draws the activity chart on the profile from public GitHub data."""
+"""Draws the charts and writes the contribution list on the profile from public GitHub data."""
 
 import json
 import os
+import re
 import urllib.request
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 from html import escape
 
 USER = "PITYUS1997"
-DAYS = 30
+LISTED = 40  # contributions shown in the README
+LANES = 12  # projects shown in one activity chart
 KINDS = {
-    "issue": "Issue reported",
-    "pull": "Pull request",
-    "commit": "Commit",
-    "comment": "Comment",
+    "issue": ("issue", "issues"),
+    "pull": ("pull request", "pull requests"),
+    "commit": ("commit", "commits"),
+    "comment": ("comment", "comments"),
 }
-THEMES = {
-    "light": {
-        "ink": "#1f2328", "soft": "#59636e", "line": "#d1d9e0",
-        "issue": "#b25e00", "pull": "#2f49d1", "commit": "#6f7fe8", "comment": "#7d8590",
-    },
-    "dark": {
-        "ink": "#f0f6fc", "soft": "#9198a1", "line": "#30363d",
-        "issue": "#ffc23d", "pull": "#b9c4ff", "commit": "#6f86ff", "comment": "#8b949e",
-    },
+# name: (number of columns, length of one column, label every n columns)
+VIEWS = {
+    "day": (24, timedelta(hours=1), 3),
+    "week": (7, timedelta(days=1), 1),
+    "month": (30, timedelta(days=1), 5),
+    "year": (52, timedelta(days=7), 7),
 }
+INK, SOFT, LINE, BACK, EMPTY = "#f0f3f6", "#8d96a0", "#171b21", "#020304", "#0c0f14"
+STEPS = (("#15233f", INK), ("#254277", INK), ("#3f6cc4", "#ffffff"), ("#8fb4ff", BACK))
 FONT = "Bahnschrift,'DIN Alternate','Segoe UI','Helvetica Neue',Arial,sans-serif"
 
 
@@ -36,111 +38,277 @@ def get(path):
         return json.load(response)
 
 
+def pages(path, limit=10):
+    """Yield the items of up to `limit` pages of a list."""
+    for page in range(1, limit + 1):
+        answer = get(f"{path}&per_page=100&page={page}")
+        items = answer["items"] if isinstance(answer, dict) else answer
+        yield from items
+        if len(items) < 100:
+            return
+
+
 def when(text):
     return datetime.fromisoformat(text.replace("Z", "+00:00"))
 
 
-def collect(since):
-    """Return {(project, kind, time)} for everything public since `since`."""
-    found = set()
-    query = f"search/issues?per_page=100&q=author:{USER}+created:>={since:%Y-%m-%d}+type:"
+def collect():
+    """Return the public actions {(project, kind, time): (title, link)}, the contributions and the own repositories."""
+    found, sent, own = {}, [], []
     for kind, name in (("issue", "issue"), ("pull", "pr")):
-        for item in get(query + name)["items"]:
+        for item in pages(f"search/issues?q=author:{USER}+is:public+type:{name}&sort=created"):
             project = item["repository_url"].rsplit("/", 1)[1]
-            found.add((project, kind, when(item["created_at"])))
-    for repo in get(f"users/{USER}/repos?per_page=100"):
-        if repo["fork"] or repo["name"] == USER:
+            found[project, kind, when(item["created_at"])] = item["title"], item["html_url"]
+            if item["repository_url"].split("/")[-2] != USER:
+                sent.append((kind, item))
+    for repo in pages(f"users/{USER}/repos?type=owner"):
+        if repo["fork"]:
             continue
-        path = f"repos/{repo['full_name']}/commits?per_page=100&author={USER}"
-        for item in get(f"{path}&since={since:%Y-%m-%dT%H:%M:%SZ}"):
-            found.add((repo["name"], "commit", when(item["commit"]["author"]["date"])))
-    for event in get(f"users/{USER}/events/public?per_page=100"):
+        profile = repo["name"] == USER
+        name = "this profile" if profile else repo["name"]
+        path = f"repos/{repo['full_name']}/commits?author={USER}"
+        for item in pages(path):
+            title = item["commit"]["message"].split("\n")[0]
+            found[name, "commit", when(item["commit"]["author"]["date"])] = title, item["html_url"]
+        if not profile:
+            repo["bytes"] = get(f"repos/{repo['full_name']}/languages")
+            repo["release"] = next(iter(get(f"repos/{repo['full_name']}/releases?per_page=1")), None)
+            own.append(repo)
+    # GitHub lists comments only for the last 90 days.
+    for event in pages(f"users/{USER}/events/public?", limit=3):
         if event["type"] == "IssueCommentEvent":
             project = event["repo"]["name"].rsplit("/", 1)[1]
-            found.add((project, "comment", when(event["created_at"])))
-    return {entry for entry in found if entry[2] >= since}
+            note = event["payload"]
+            found[project, "comment", when(event["created_at"])] = note["issue"]["title"], note["comment"]["html_url"]
+    sent.sort(key=lambda entry: entry[1]["created_at"], reverse=True)
+    return found, sent, own
 
 
-def ticks(start, end):
-    """Choose a step that gives at most nine labels."""
-    hours = (end - start).total_seconds() / 3600
-    step = next(s for s in (3, 6, 12, 24, 48, 96, 168) if hours / s <= 9)
-    at = start.replace(hour=0, minute=0, second=0, microsecond=0)
-    while at <= end:
-        if at >= start:
-            yield at, f"{at.day} {at:%b}" if at.hour == 0 else f"{at:%H:%M}"
-        at += timedelta(hours=step)
-
-
-def mark(kind, x, y, color):
-    if kind == "issue":
-        return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="8" fill="{color}"/>'
+def state(kind, item):
+    """Say in a few words where an issue or pull request stands."""
+    path = item["repository_url"].split("api.github.com/")[1]
     if kind == "pull":
-        return f'<path d="M{x:.1f} {y - 11:.1f}l11 11-11 11-11-11z" fill="{color}"/>'
-    if kind == "commit":
-        return f'<rect x="{x - 3:.1f}" y="{y - 11:.1f}" width="6" height="22" rx="3" fill="{color}"/>'
-    return f'<circle cx="{x:.1f}" cy="{y:.1f}" r="6" fill="none" stroke="{color}" stroke-width="3"/>'
+        if item["pull_request"].get("merged_at"):
+            return "Merged"
+        if item["state"] == "closed":
+            return "Closed"
+        if item.get("draft"):
+            return "Draft"
+        verdicts = {}
+        for review in pages(f"{path}/pulls/{item['number']}/reviews?"):
+            if review["user"] and review["state"] in ("APPROVED", "CHANGES_REQUESTED", "DISMISSED"):
+                verdicts[review["user"]["login"]] = review["state"]
+        if "CHANGES_REQUESTED" in verdicts.values():
+            return "Changes requested"
+        return "Approved" if "APPROVED" in verdicts.values() else "Waiting for review"
+    if item["state"] == "closed":
+        return "Closed" if item.get("state_reason") in ("not_planned", "duplicate") else "Solved"
+    if item["comments"]:
+        for comment in pages(f"{path}/issues/{item['number']}/comments?"):
+            if comment["author_association"] in ("OWNER", "MEMBER", "COLLABORATOR"):
+                return "Answered by a maintainer"
+    return "Reported"
 
 
-def draw(entries, now, theme):
-    color = THEMES[theme]
-    lanes = {}
-    for project, kind, time in sorted(entries, key=lambda e: e[2]):
-        lanes.setdefault(project, []).append((kind, time))
-    first = min((e[2] for e in entries), default=now - timedelta(days=1))
-    last = max((e[2] for e in entries), default=now)
-    pad = max((last - first) * 0.03, timedelta(minutes=30))
-    start, end = first - pad, last + pad
-    left, right, top, row = 250, 1160, 34, 58
-    bottom = top + row * max(len(lanes), 1)
-    height = bottom + 100
+def table(sent, states):
+    """Return the contributions as a Markdown table."""
+    lines = ["| Project | Contribution | Date | State |", "|---|---|---|---|"]
+    for (kind, item), stands in zip(sent[:LISTED], states):
+        project = item["repository_url"].rsplit("/", 1)[1]
+        # Code spans are kept; everything else that Markdown or HTML would read is escaped.
+        parts = re.split(r"(`[^`]+`)", item["title"].replace("|", "\\|"))
+        title = "".join(p if p.startswith("`") else re.sub(r"([\\`*_\[\]<>@#])(?!\|)", r"\\\1", p) for p in parts)
+        date = when(item["created_at"])
+        hint = f"{'Issue' if kind == 'issue' else 'Pull request'} {item['number']}, {item['comments']} comments"
+        lines.append(f"| {project} | [{title}]({item['html_url']} \"{hint}\") | {date.day} {date:%b %Y} | {stands} |")
+    if len(sent) > LISTED:
+        lines.append(f"\nThe latest {LISTED} of {len(sent)}.")
+    return "\n".join(lines)
 
-    def place(time):
-        return left + (time - start) / (end - start) * (right - left)
 
+def period(view, now):
+    """Return the start of the first column."""
+    count, step, _ = VIEWS[view]
+    last = now.replace(minute=0, second=0, microsecond=0)
+    if view != "day":
+        last = last.replace(hour=0)
+    if view == "year":
+        last -= timedelta(days=last.weekday())
+    return last - step * (count - 1)
+
+
+def sentence(entries):
+    kinds = Counter(kind for _, kind, _ in entries)
+    parts = [f"{kinds[k]} {names[kinds[k] != 1]}" for k, names in KINDS.items() if kinds[k]]
+    return ", ".join(parts) or "No public activity in this period"
+
+
+def shade(count):
+    return 0 if count == 1 else 1 if count <= 3 else 2 if count <= 7 else 3
+
+
+def draw(entries, view, now):
+    columns, step, every = VIEWS[view]
+    start = period(view, now)
+    entries = [entry for entry in entries if entry[2] >= start]
+    busiest = [name for name, _ in Counter(project for project, _, _ in entries).most_common()]
+    if len(busiest) > LANES:
+        rest = set(busiest[LANES - 1:])
+        entries = [("other projects" if project in rest else project, *others) for project, *others in entries]
+    cells = Counter((project, (time - start) // step) for project, _, time in entries)
+    lanes = [name for name, _ in Counter(project for project, _, _ in entries).most_common()]
+    left, right, top, row = 250, 1130, 66, 46
+    width = (right - left) / columns
+    gap = 4 if width > 20 else 3
+    height = top + row * max(len(lanes), 1) + 48
+    label = f"{sentence(entries)}. {start:%d %b %Y} to {now:%d %b %Y}, UTC."
     out = [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 {height}" role="img" '
-        f'font-family="{FONT}" font-size="24"><title>{len(entries)} public actions of {USER} '
-        f"in {len(lanes)} projects, {first:%d %b %Y} to {last:%d %b %Y}, UTC</title>",
-        "<style>.g{animation:g .5s ease-out both}@keyframes g{from{opacity:0}to{opacity:1}}"
-        "@media(prefers-reduced-motion:reduce){.g{animation:none}}</style>",
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 1280 {height + 66}" role="img" font-family="{FONT}">'
+        f"<title>{label}</title>"
+        "<style>.c{animation:c .6s ease-out both}@keyframes c{from{opacity:0}to{opacity:1}}"
+        "@media(prefers-reduced-motion:reduce){.c{animation:none}}</style>"
+        f'<rect x="-39" y="-39" width="1278" height="{height + 64}" rx="17" fill="{BACK}" stroke="{LINE}" '
+        'stroke-width="2"/>'
+        f'<text y="26" font-size="26" font-weight="600" fill="{INK}">{sentence(entries)}</text>'
+        f'<text x="1200" y="26" font-size="22" text-anchor="end" fill="{SOFT}">Times in UTC</text>'
     ]
-    for at, label in ticks(start, end):
-        x = place(at)
-        day = at.hour == 0
-        out.append(
-            f'<path d="M{x:.1f} {top - 16}V{bottom}" stroke="{color["line"]}" '
-            f'stroke-width="{3 if day else 1.5}"/>'
-            f'<text x="{x:.1f}" y="{bottom + 30}" text-anchor="middle" '
-            f'fill="{color["ink" if day else "soft"]}">{label}</text>'
-        )
-    for number, (project, items) in enumerate(lanes.items()):
-        y = top + row * number + row / 2 - 8
-        out.append(f'<text x="0" y="{y + 9:.1f}" fill="{color["ink"]}">{escape(project)}</text>')
-        out.append(f'<path d="M{left} {y:.1f}H{right}" stroke="{color["line"]}" stroke-width="1.5"/>')
-        used = -100.0
-        for kind, time in items:
-            x = max(place(time), used + (12 if kind == "commit" else 22))
-            used = x
-            delay = (time - start) / (end - start) * 1.8
-            out.append(f'<g class="g" style="animation-delay:{delay:.2f}s">{mark(kind, x, y, color[kind])}</g>')
-    x = 12
-    for kind, label in KINDS.items():
-        out.append(mark(kind, x, bottom + 74, color[kind]))
-        out.append(f'<text x="{x + 22}" y="{bottom + 82}" fill="{color["soft"]}">{label}</text>')
-        x += 70 + 12.5 * len(label)
-    out.append(f'<text x="{right}" y="{bottom + 82}" text-anchor="end" fill="{color["soft"]}">'
-               "Times in UTC</text></svg>")
-    return "".join(out)
+    for number, project in enumerate(lanes):
+        y = top + row * number
+        out.append(f'<text y="{y + 27}" font-size="24" fill="{INK}">{escape(project)}</text>')
+        for column in range(columns):
+            count = cells[project, column]
+            x = left + column * width
+            fill, on = STEPS[shade(count)] if count else (EMPTY, SOFT)
+            show = f' class="c" style="animation-delay:{0.2 + column / columns:.2f}s"' if count else ""
+            out.append(f'<rect{show} x="{x:.1f}" y="{y}" width="{width - gap:.1f}" height="38" rx="5" fill="{fill}"/>')
+            if count and width > 20:
+                out.append(f'<text{show} x="{x + (width - gap) / 2:.1f}" y="{y + 27}" font-size="21" text-anchor="middle" '
+                           f'fill="{on}">{count}</text>')
+        total = sum(cells[project, column] for column in range(columns))
+        out.append(f'<text x="1200" y="{y + 27}" font-size="24" font-weight="600" text-anchor="end" '
+                   f'fill="{INK}">{total}</text>')
+    for column in range(columns - 1, -1, -every):
+        at = start + step * column
+        text = f"{at:%H:%M}" if view == "day" else f"{at.day} {at:%b}"
+        x = left + column * width + (width - gap) / 2
+        out.append(f'<text x="{x:.1f}" y="{height - 14}" font-size="22" text-anchor="middle" '
+                   f'fill="{SOFT}">{text}</text>')
+    return "".join(out) + "</svg>"
+
+
+def overview(found, sent, own):
+    """Draw the card with totals, working hours, languages and repositories."""
+    kinds = Counter(kind for _, kind, _ in found)
+    pulls = [item for kind, item in sent if kind == "pull"]
+    merged = sum(bool(item["pull_request"].get("merged_at")) for item in pulls)
+    totals = [
+        (sum(kind == "issue" for kind, _ in sent), "errors reported"),
+        (len(pulls), "fixes sent"),
+        (merged, "fixes merged"),
+        (len({item["repository_url"] for _, item in sent}), "projects"),
+        (kinds["commit"], "commits"),
+        (sum(repo["stargazers_count"] for repo in own), "stars"),
+    ]
+    height = 470 + 46 * max(len(own), 1)
+    out = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="-40 -40 1280 {height + 66}" role="img" font-family="{FONT}">'
+        f"<title>{', '.join(f'{count} {name}' for count, name in totals)}</title>"
+        "<style>.b{animation:b .9s cubic-bezier(.45,0,.2,1) both;transform-box:fill-box}"
+        ".y{transform-origin:bottom;--f:scaleY(0)}.x{transform-origin:left;--f:scaleX(0)}"
+        "@keyframes b{from{transform:var(--f)}}@media(prefers-reduced-motion:reduce){.b{animation:none}}</style>"
+        f'<rect x="-39" y="-39" width="1278" height="{height + 64}" rx="17" fill="{BACK}" stroke="{LINE}" '
+        'stroke-width="2"/>'
+    ]
+
+    def text(x, y, size, value, color=INK, anchor="start", weight=400):
+        out.append(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" '
+                   f'text-anchor="{anchor}" fill="{color}">{escape(str(value))}</text>')
+
+    for number, (count, name) in enumerate(totals):
+        text(number * 206, 44, 60, f"{count:,}", weight=600)
+        text(number * 206 + 2, 80, 23, name, SOFT)
+    out.append(f'<path d="M0 118H1200M600 146V354M0 382H1200" stroke="{LINE}" stroke-width="2"/>')
+
+    text(0, 170, 26, "When I work", weight=600)
+    text(560, 170, 22, "hour, UTC", SOFT, "end")
+    hours = Counter(time.hour for _, _, time in found)
+    most = max(hours.values(), default=1)
+    for hour in range(24):
+        size = 118 * hours[hour] / most
+        x = hour * 23.4
+        out.append(f'<rect x="{x:.1f}" y="319" width="18" height="3" rx="1.5" fill="{LINE}"/>')
+        if size:
+            out.append(f'<rect class="b y" style="animation-delay:{hour * 0.03:.2f}s" x="{x:.1f}" y="{322 - size:.1f}" '
+                       f'width="18" height="{size:.1f}" rx="4" fill="{STEPS[2][0]}"/>')
+        if hour % 6 == 0:
+            text(x + 9, 350, 21, f"{hour:02}", SOFT, "middle")
+
+    text(640, 170, 26, "Languages in my repositories", weight=600)
+    sizes = Counter()
+    for repo in own:
+        sizes.update(repo["bytes"])
+    everything = sum(sizes.values()) or 1
+    for number, (name, size) in enumerate(sizes.most_common(4)):
+        y = 214 + number * 38
+        part = size / everything
+        text(640, y, 23, name)
+        text(1200, y, 23, f"{part:.0%}" if part >= 0.01 else "<1%", SOFT, "end")
+        out.append(f'<rect x="800" y="{y - 13}" width="320" height="10" rx="5" fill="{LINE}"/>'
+                   f'<rect class="b x" x="800" y="{y - 13}" width="{max(320 * part, 10):.1f}" height="10" rx="5" '
+                   f'fill="{STEPS[2][0]}"/>')
+
+    text(0, 432, 26, "My repositories", weight=600)
+    for x, name in ((480, "language"), (650, "version"), (860, "stars"), (960, "forks"), (1200, "last change")):
+        text(x, 432, 22, name, SOFT, "start" if x < 800 else "end")
+    for number, repo in enumerate(sorted(own, key=lambda repo: repo["pushed_at"], reverse=True)):
+        y = 478 + 46 * number
+        pushed = when(repo["pushed_at"])
+        text(0, y, 24, repo["name"])
+        text(480, y, 23, repo["language"] or "", SOFT)
+        text(650, y, 23, repo["release"]["tag_name"] if repo["release"] else "none", SOFT)
+        text(860, y, 23, f"{repo['stargazers_count']:,}", anchor="end")
+        text(960, y, 23, f"{repo['forks_count']:,}", anchor="end")
+        text(1200, y, 23, f"{pushed.day} {pushed:%b %Y}", anchor="end")
+    return "".join(out) + "</svg>"
+
+
+def data(found, sent, states, own, now):
+    """Return everything the interactive page shows."""
+    return {
+        "updated": f"{now:%Y-%m-%dT%H:%M:%SZ}",
+        "actions": [
+            {"project": project, "kind": kind, "time": f"{time:%Y-%m-%dT%H:%M:%SZ}", "title": title, "url": url}
+            for (project, kind, time), (title, url) in sorted(found.items(), key=lambda entry: entry[0][2])
+        ],
+        "contributions": [
+            {"project": item["repository_url"].rsplit("/", 1)[1], "kind": kind, "title": item["title"],
+             "url": item["html_url"], "time": item["created_at"], "state": stands, "comments": item["comments"]}
+            for (kind, item), stands in zip(sent, states)
+        ],
+        "repositories": [
+            {"name": repo["name"], "about": repo["description"] or "", "url": repo["html_url"],
+             "languages": repo["bytes"], "stars": repo["stargazers_count"], "forks": repo["forks_count"],
+             "changed": repo["pushed_at"], "version": repo["release"]["tag_name"] if repo["release"] else ""}
+            for repo in own
+        ],
+    }
 
 
 def main():
     now = datetime.now(timezone.utc)
-    entries = collect(now - timedelta(days=DAYS))
-    for theme in THEMES:
-        with open(f"assets/activity-{theme}.svg", "w", encoding="utf-8", newline="\n") as file:
-            file.write(draw(entries, now, theme))
-    print(len(entries), "actions")
+    found, sent, own = collect()
+    states = [state(kind, item) for kind, item in sent]
+    files = {f"assets/{view}.svg": draw(found, view, now) for view in VIEWS}
+    files["assets/overview.svg"] = overview(found, sent, own)
+    files["data.json"] = json.dumps(data(found, sent, states, own, now), indent=1, ensure_ascii=False) + "\n"
+    with open("README.md", encoding="utf-8") as file:
+        before, rest = file.read().split("<!-- list starts -->")
+    after = rest.split("<!-- list ends -->")[1]
+    files["README.md"] = f"{before}<!-- list starts -->\n{table(sent, states)}\n<!-- list ends -->{after}"
+    for name, content in files.items():
+        with open(name, "w", encoding="utf-8", newline="\n") as file:
+            file.write(content)
+    print(len(found), "actions,", len(sent), "contributions,", len(own), "repositories")
 
 
 if __name__ == "__main__":

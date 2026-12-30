@@ -1,4 +1,4 @@
-<img src="assets/header.svg" width="100%" alt="PITYUS1997. I look for wrong numbers that the tests accept. Behind the text, two curves for the same solar cell: near breakdown the slope pvlib returned is 11 times too steep.">
+<img src="assets/header.svg" width="100%" alt="PiTyUs. I find wrong numbers in scientific code that its tests accept. samecall checked 8,876 calls in eight libraries and found 51 answers that changed with the form of the input. Below: a confirmed pvlib error, and which form of input changed the answers.">
 
 Scientific code can give a wrong number without an error or a warning, while all its tests pass. I build tools that find those numbers, check each case, report it to the project, and send a fix when the maintainers want one.
 
@@ -26,23 +26,51 @@ Which scientific errors would your tests miss? NumFault plants one small error a
 numfault scan path/to/project --package src/mypackage
 ```
 
+## Overview
+
+<img src="assets/overview.svg" width="100%" alt="Totals of my public work, the hours I work in, the languages I use and my repositories. The same details are on my repositories page.">
+
 ## Reports and fixes
 
-| Project | What was wrong | State on 30 December 2026 |
-|---|---|---|
-| pvlib | Slopes near solar cell breakdown did not match the current ([3071](https://github.com/pvlib/pvlib-python/issues/3071)) | Confirmed, [fix](https://github.com/pvlib/pvlib-python/pull/3072) approved |
-| pvlib | Water vapour from MERRA-2 came back in mm instead of cm ([3074](https://github.com/pvlib/pvlib-python/issues/3074)) | Reported |
-| pvlib | The snow model stopped on daily data with pandas 3 ([3070](https://github.com/pvlib/pvlib-python/issues/3070)) | Reported |
-| MetPy | The critical angle depended on the order of the pressure levels ([4262](https://github.com/Unidata/MetPy/issues/4262)) | Reported |
-| MetPy | A wind direction in words lost its second word ([4261](https://github.com/Unidata/MetPy/issues/4261)) | Reported |
-| SciPy | `block_diag` lost the first block when given a generator | [Fix](https://github.com/scipy/scipy/pull/27504) waiting for review |
-| OpenBLAS on conda-forge | Crash on AMD Zen 4 and Zen 5 under Windows | [Backport](https://github.com/conda-forge/openblas-feedstock/pull/201) of the existing fix, waiting for review |
+<!-- list starts -->
+| Project | Contribution | Date | State |
+|---|---|---|---|
+| pvlib-python | [get\_merra2 returns precipitable\_water in mm instead of cm](https://github.com/pvlib/pvlib-python/issues/3074 "Issue 3074, 0 comments") | 30 Dec 2026 | Reported |
+| openblas-feedstock | [Backport fix for crash on AMD Zen 4/5 on Windows](https://github.com/conda-forge/openblas-feedstock/pull/201 "Pull request 201, 1 comments") | 30 Dec 2026 | Waiting for review |
+| scipy | [BUG: sparse: keep all blocks of a generator in `block_diag`](https://github.com/scipy/scipy/pull/27504 "Pull request 27504, 0 comments") | 30 Dec 2026 | Waiting for review |
+| pvlib-python | [Fix bishop88 gradients when breakdown\_factor is not zero](https://github.com/pvlib/pvlib-python/pull/3072 "Pull request 3072, 1 comments") | 29 Dec 2026 | Approved |
+| pvlib-python | [bishop88 gradients do not match the current when breakdown\_factor is not 0](https://github.com/pvlib/pvlib-python/issues/3071 "Issue 3071, 5 comments") | 29 Dec 2026 | Answered by a maintainer |
+| pvlib-python | [snow.fully\_covered\_nrel raises TypeError on daily data with pandas 3](https://github.com/pvlib/pvlib-python/issues/3070 "Issue 3070, 0 comments") | 29 Dec 2026 | Reported |
+| MetPy | [critical\_angle depends on the order of the pressure levels](https://github.com/Unidata/MetPy/issues/4262 "Issue 4262, 4 comments") | 29 Dec 2026 | Reported |
+| MetPy | [angle\_to\_direction(full=True) drops the second word for a single angle](https://github.com/Unidata/MetPy/issues/4261 "Issue 4261, 0 comments") | 29 Dec 2026 | Reported |
+<!-- list ends -->
 
-## Recent activity
+## Activity
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="assets/activity-dark.svg">
-  <img src="assets/activity-light.svg" width="100%" alt="Timeline of my public issues, pull requests, commits and comments in each project over the last 30 days">
-</picture>
+Pick a period.
 
-[`activity.py`](activity.py) draws this chart from public GitHub data.
+<details>
+<summary><b>Day</b>, last 24 hours, by hour</summary>
+<br>
+<img src="assets/day.svg" width="100%" alt="My public issues, pull requests, commits and comments in each project, last 24 hours, by hour">
+</details>
+
+<details open>
+<summary><b>Week</b>, last 7 days</summary>
+<br>
+<img src="assets/week.svg" width="100%" alt="My public issues, pull requests, commits and comments in each project, last 7 days">
+</details>
+
+<details>
+<summary><b>Month</b>, last 30 days</summary>
+<br>
+<img src="assets/month.svg" width="100%" alt="My public issues, pull requests, commits and comments in each project, last 30 days">
+</details>
+
+<details>
+<summary><b>Year</b>, last 52 weeks</summary>
+<br>
+<img src="assets/year.svg" width="100%" alt="My public issues, pull requests, commits and comments in each project, last 52 weeks">
+</details>
+
+[`activity.py`](activity.py) updates the overview, the list and these charts from public GitHub data every three hours.
