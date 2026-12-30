@@ -1,23 +1,31 @@
-name: Update the activity chart
+name: Update the profile data
 
 on:
   schedule:
-    - cron: "17 5 * * *"
+    - cron: "17 */3 * * *"
+  push:
+    branches: [main]
+    paths: [activity.py, .github/workflows/activity.yml]
   workflow_dispatch:
 
 permissions:
   contents: write
 
+concurrency:
+  group: activity
+
 jobs:
   draw:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7
       - run: python3 activity.py
         env:
           GITHUB_TOKEN: ${{ github.token }}
       - run: |
-          git add assets
+          git add assets README.md data.json
           git diff --cached --quiet && exit 0
-          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update the activity chart"
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Update the profile data"
+          git pull --rebase
           git push
