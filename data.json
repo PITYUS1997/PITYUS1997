@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-31T17:17:11Z",
+ "updated": "2026-12-31T23:40:54Z",
  "actions": [
   {
    "project": "this profile",
@@ -231,9 +231,46 @@
    "time": "2026-12-31T03:49:44Z",
    "title": "Move principal_axes guard to the correct test",
    "url": "https://github.com/PITYUS1997/samecall/commit/85994d0ac47905e4a8376cbee0e78c6d52da16e2"
+  },
+  {
+   "project": "MetPy",
+   "kind": "pull",
+   "time": "2026-12-31T17:44:08Z",
+   "title": "Fix sort index order in critical_angle",
+   "url": "https://github.com/Unidata/MetPy/pull/4267"
+  },
+  {
+   "project": "samecall",
+   "kind": "commit",
+   "time": "2026-12-31T17:52:35Z",
+   "title": "Add gc.collect fixture for macOS test memory",
+   "url": "https://github.com/PITYUS1997/samecall/commit/17178064612a4fc2f9d996d53c8696fa3fb9e08f"
+  },
+  {
+   "project": "samecall",
+   "kind": "commit",
+   "time": "2026-12-31T17:54:07Z",
+   "title": "Run macOS tests per file to prevent OOM kills",
+   "url": "https://github.com/PITYUS1997/samecall/commit/6836e6f8afbef68567bcc24b4b38f130dd91d2fe"
+  },
+  {
+   "project": "samecall",
+   "kind": "commit",
+   "time": "2026-12-31T18:13:01Z",
+   "title": "Batch macOS tests to prevent OOM kills",
+   "url": "https://github.com/PITYUS1997/samecall/commit/04e512ad04e68ac2ccf8bdc6392cb0e6632f0009"
   }
  ],
  "contributions": [
+  {
+   "project": "MetPy",
+   "kind": "pull",
+   "title": "Fix sort index order in critical_angle",
+   "url": "https://github.com/Unidata/MetPy/pull/4267",
+   "time": "2026-12-31T17:44:08Z",
+   "state": "Waiting for review",
+   "comments": 0
+  },
   {
    "project": "pvlib-python",
    "kind": "issue",
@@ -326,11 +363,11 @@
    "about": "Pytest plugin that repeats your tests' calls with the same numbers in another form and reports changed answers",
    "url": "https://github.com/PITYUS1997/samecall",
    "languages": {
-    "Python": 338817
+    "Python": 338984
    },
    "stars": 0,
    "forks": 0,
-   "changed": "2026-12-31T03:49:45Z",
+   "changed": "2026-12-31T18:13:01Z",
    "version": ""
   }
  ]

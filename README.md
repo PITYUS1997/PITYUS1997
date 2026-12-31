@@ -35,6 +35,7 @@ numfault scan path/to/project --package src/mypackage
 <!-- list starts -->
 | Project | Contribution | Date | State |
 |---|---|---|---|
+| MetPy | [Fix sort index order in critical\_angle](https://github.com/Unidata/MetPy/pull/4267 "Pull request 4267, 0 comments") | 31 Dec 2026 | Waiting for review |
 | pvlib-python | [get\_merra2 returns precipitable\_water in mm instead of cm](https://github.com/pvlib/pvlib-python/issues/3074 "Issue 3074, 0 comments") | 30 Dec 2026 | Reported |
 | openblas-feedstock | [Backport fix for crash on AMD Zen 4/5 on Windows](https://github.com/conda-forge/openblas-feedstock/pull/201 "Pull request 201, 1 comments") | 30 Dec 2026 | Waiting for review |
 | scipy | [BUG: sparse: keep all blocks of a generator in `block_diag`](https://github.com/scipy/scipy/pull/27504 "Pull request 27504, 0 comments") | 30 Dec 2026 | Waiting for review |
