@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-30T23:45:01Z",
+ "updated": "2026-12-31T06:38:38Z",
  "actions": [
   {
    "project": "this profile",
@@ -203,6 +203,34 @@
    "time": "2026-12-30T22:09:00Z",
    "title": "Update the profile every three hours",
    "url": "https://github.com/PITYUS1997/PITYUS1997/commit/ebf0b77a598f0814c7c52d92411f465b3663bde9"
+  },
+  {
+   "project": "samecall",
+   "kind": "commit",
+   "time": "2026-12-31T03:44:27Z",
+   "title": "Fix longdouble comparison in _same_array",
+   "url": "https://github.com/PITYUS1997/samecall/commit/9a2187492a97e167221f4ed19471aefdc9ad9d32"
+  },
+  {
+   "project": "samecall",
+   "kind": "commit",
+   "time": "2026-12-31T03:45:21Z",
+   "title": "Relax eigenvector rounding-error assertion",
+   "url": "https://github.com/PITYUS1997/samecall/commit/3f057282435857de0a95ae4d0b91ea27574e12fe"
+  },
+  {
+   "project": "samecall",
+   "kind": "commit",
+   "time": "2026-12-31T03:46:10Z",
+   "title": "Add explicit parametrize IDs for xdist filtering",
+   "url": "https://github.com/PITYUS1997/samecall/commit/edf322fc54c318c4d3731f214432315ba50ea91e"
+  },
+  {
+   "project": "samecall",
+   "kind": "commit",
+   "time": "2026-12-31T03:49:44Z",
+   "title": "Move principal_axes guard to the correct test",
+   "url": "https://github.com/PITYUS1997/samecall/commit/85994d0ac47905e4a8376cbee0e78c6d52da16e2"
   }
  ],
  "contributions": [
@@ -298,11 +326,11 @@
    "about": "Pytest plugin that repeats your tests' calls with the same numbers in another form and reports changed answers",
    "url": "https://github.com/PITYUS1997/samecall",
    "languages": {
-    "Python": 338583
+    "Python": 338817
    },
    "stars": 0,
    "forks": 0,
-   "changed": "2026-12-30T19:30:39Z",
+   "changed": "2026-12-31T03:49:45Z",
    "version": ""
   }
  ]
