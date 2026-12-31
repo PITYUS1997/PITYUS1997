@@ -40,9 +40,9 @@ numfault scan path/to/project --package src/mypackage
 | scipy | [BUG: sparse: keep all blocks of a generator in `block_diag`](https://github.com/scipy/scipy/pull/27504 "Pull request 27504, 0 comments") | 30 Dec 2026 | Waiting for review |
 | pvlib-python | [Fix bishop88 gradients when breakdown\_factor is not zero](https://github.com/pvlib/pvlib-python/pull/3072 "Pull request 3072, 1 comments") | 29 Dec 2026 | Approved |
 | pvlib-python | [bishop88 gradients do not match the current when breakdown\_factor is not 0](https://github.com/pvlib/pvlib-python/issues/3071 "Issue 3071, 5 comments") | 29 Dec 2026 | Answered by a maintainer |
-| pvlib-python | [snow.fully\_covered\_nrel raises TypeError on daily data with pandas 3](https://github.com/pvlib/pvlib-python/issues/3070 "Issue 3070, 0 comments") | 29 Dec 2026 | Reported |
+| pvlib-python | [snow.fully\_covered\_nrel raises TypeError on daily data with pandas 3](https://github.com/pvlib/pvlib-python/issues/3070 "Issue 3070, 1 comments") | 29 Dec 2026 | Reported |
 | MetPy | [critical\_angle depends on the order of the pressure levels](https://github.com/Unidata/MetPy/issues/4262 "Issue 4262, 4 comments") | 29 Dec 2026 | Reported |
-| MetPy | [angle\_to\_direction(full=True) drops the second word for a single angle](https://github.com/Unidata/MetPy/issues/4261 "Issue 4261, 0 comments") | 29 Dec 2026 | Reported |
+| MetPy | [angle\_to\_direction(full=True) drops the second word for a single angle](https://github.com/Unidata/MetPy/issues/4261 "Issue 4261, 1 comments") | 29 Dec 2026 | Reported |
 <!-- list ends -->
 
 ## Activity
